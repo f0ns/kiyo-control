@@ -108,6 +108,7 @@ typealias K = KiyoProUltra
     @Test func everyModelHasItsOwnUSBId() {
         let ids = KiyoDevice.all.map { "\($0.vendorID):\($0.productID)" }
         #expect(Set(ids).count == ids.count)
+        #expect(KiyoDevice.all.contains(.kiyo) && !KiyoDevice.kiyo.supports4K)
     }
 
     @Test func proUltraKeepsUnit3() throws {
@@ -122,6 +123,16 @@ typealias K = KiyoProUltra
         try cam.set(K.brightness, 10)
         try cam.set(K.zoom, 150)
         #expect(fake.setLog.map(\.unit) == [3, 1])
+    }
+
+    @Test func kiyoUsesUnit3AndOnlyStandardControls() throws {
+        let fake = FakeTransport()
+        let cam = UVCCamera(transport: fake, device: .kiyo)
+        try cam.set(K.brightness, 10)
+        try cam.set(K.zoom, 150)
+        #expect(fake.setLog.map(\.unit) == [3, 1])
+        #expect(!KiyoDevice.kiyo.razerCommands && KiyoDevice.kiyo.firmwareUpdater == nil)
+        #expect(KiyoDevice.kiyo.controls.contains(K.exposureTime) && KiyoDevice.kiyo.controls.contains(K.gain))
     }
 
     @Test func manualExposureUsesExposureTimeAndGainWithoutRazerCommands() {
