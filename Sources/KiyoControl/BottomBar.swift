@@ -45,17 +45,14 @@ struct BottomBar: View {
             }
             .foregroundStyle(Color(white: 0.7))
             .help("Kiyo Control is free. If it helps you, consider a donation.")
-            if showsUSB2Hint {
-                HStack(spacing: 4) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
-                    Text("USB 2")
-                }
-                .foregroundStyle(Color(white: 0.7))
-                .help(Self.usb2Hint)
+            if let link = model.link, !usbNotices.isEmpty {
+                USBNoticeBadge(linkName: link.name, notices: usbNotices)
             }
             Menu {
-                if showsUSB2Hint {
-                    Text(Self.usb2Hint)
+                if !usbNotices.isEmpty {
+                    ForEach(usbNotices) { notice in
+                        Text("\(notice.title): \(notice.message)")
+                    }
                     Divider()
                 }
                 ForEach(preview.modes, id: \.self) { mode in
@@ -75,10 +72,10 @@ struct BottomBar: View {
         .background(Color.surface)
     }
 
-    /// Only for cameras that can stream 4K: a 1080p camera loses nothing it could offer over USB 2.
-    private var showsUSB2Hint: Bool { model.link?.limits4K == true && model.supports4K }
-
-    static let usb2Hint = "Connected over USB 2 (e.g. through a keyboard or monitor hub). Plug the camera into a USB 3 port for 4K."
+    /// All notices for the current USB connection, shown together in one hover tooltip.
+    private var usbNotices: [USBLink.Notice] {
+        model.link?.notices(supports4K: model.supports4K) ?? []
+    }
 
     private var summary: String {
         var parts = [Format.zoom(model.value(K.zoom)), model.supportsRazer ? "FOV \(Format.fov(model.value(K.zoom)))" : ""]
@@ -93,5 +90,94 @@ struct BottomBar: View {
         }
         parts.append(model.isAuto(K.autoWhiteBalance) ? "AWB" : Format.kelvin(model.value(K.whiteBalance)))
         return parts.filter { !$0.isEmpty }.joined(separator: "   ")
+    }
+}
+
+/// Interactive USB link warning pill that reveals all USB notices immediately on hover or click.
+private struct USBNoticeBadge: View {
+    let linkName: String
+    let notices: [USBLink.Notice]
+
+    @State private var showPopover = false
+    @State private var badgeHovered = false
+    @State private var popoverHovered = false
+    @State private var dismissTask: Task<Void, Never>?
+
+    var body: some View {
+        Button {
+            dismissTask?.cancel()
+            showPopover.toggle()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+                Text(linkName)
+            }
+            .foregroundStyle(Color(white: 0.85))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.yellow.opacity(isActive ? 0.2 : 0.1))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(Color.yellow.opacity(isActive ? 0.55 : 0.3), lineWidth: 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 4))
+        }
+        .buttonStyle(.plain)
+        .help(combinedHelp)
+        .onHover { hovering in
+            badgeHovered = hovering
+            updateHoverState()
+        }
+        .onDisappear {
+            dismissTask?.cancel()
+            dismissTask = nil
+        }
+        .popover(isPresented: $showPopover, arrowEdge: .top) {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(notices.enumerated()), id: \.element.id) { index, notice in
+                    if index > 0 { Divider() }
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.yellow)
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(notice.title).font(.headline)
+                            Text(notice.message)
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            .padding(12)
+            .frame(width: 300, alignment: .leading)
+            .onHover { hovering in
+                popoverHovered = hovering
+                updateHoverState()
+            }
+        }
+    }
+
+    private var isActive: Bool { badgeHovered || popoverHovered || showPopover }
+
+    private var combinedHelp: String {
+        notices.map { "\($0.title): \($0.message)" }.joined(separator: "\n")
+    }
+
+    private func updateHoverState() {
+        dismissTask?.cancel()
+        if badgeHovered || popoverHovered {
+            showPopover = true
+        } else {
+            dismissTask = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(180))
+                guard !Task.isCancelled, !badgeHovered, !popoverHovered else { return }
+                showPopover = false
+            }
+        }
     }
 }
