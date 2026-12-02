@@ -5,7 +5,7 @@
 <h1 align="center">Kiyo Control</h1>
 
 <p align="center">
-  Camera settings for the <b>Razer Kiyo Pro Ultra</b>, <b>Kiyo V2 Pro</b>, <b>Kiyo V2 X</b> and <b>Kiyo Pro</b> on macOS — the controls Razer Synapse offers on Windows but not on Mac.
+  Camera settings for the <b>Razer Kiyo Pro Ultra</b>, <b>Kiyo V2 Pro</b>, <b>Kiyo V2</b>, <b>Kiyo V2 X</b> and <b>Kiyo Pro</b> on macOS — the controls Razer Synapse offers on Windows but not on Mac.
 </p>
 
 <p align="center">
@@ -62,6 +62,10 @@ The **Kiyo V2 Pro** (USB 1532:0E0A) only supports the standard controls, plus sh
 exposure. The Razer commands (ISO, metering, mirror, noise reduction, lens correction…) are hidden,
 because nobody has documented this camera's extension unit. The app sends nothing to it.
 
+The **Kiyo V2** (USB 1532:0E0B) works the same way: standard controls, plus shutter speed and gain in manual
+exposure. Its extension units are not documented, so the Razer commands are hidden and nothing is sent to them.
+It supports 4K over USB 3.
+
 The **Kiyo V2 X** (USB 1532:0E0C) works the same way as the V2 Pro: standard controls, plus shutter speed and gain in
 manual exposure, and no Razer commands. It is a 1080p USB 2 camera, so the app shows no USB 3 hint for it.
 
@@ -69,12 +73,12 @@ The original **Kiyo Pro** (USB 1532:0E05) works the same way: standard controls,
 manual exposure. Its extension units differ from the Pro Ultra's and are not documented, so the Razer commands are
 hidden and nothing is sent to them. It is a 1080p camera, so the "USB 3 for 4K" hint is not shown.
 
-Support for the V2 Pro, V2 X and Kiyo Pro was added and tested by owners of those cameras (the Kiyo Pro on firmware
-8.21); the maintainer has only tested the Pro Ultra.
+Support for the V2 Pro, V2, V2 X and Kiyo Pro was added and tested by owners of those cameras (the Kiyo V2 and
+Kiyo Pro on firmware 8.21); the maintainer has only tested the Pro Ultra.
 
 ## Install
 
-You need a Mac with macOS 15 (Sequoia) or newer and a Razer Kiyo Pro Ultra, Kiyo V2 Pro, Kiyo V2 X or Kiyo Pro.
+You need a Mac with macOS 15 (Sequoia) or newer and a Razer Kiyo Pro Ultra, Kiyo V2 Pro, Kiyo V2, Kiyo V2 X or Kiyo Pro.
 
 ### Easiest: one line
 

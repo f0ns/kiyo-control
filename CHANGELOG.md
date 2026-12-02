@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Kiyo V2 (1532:0E0B) support for standard UVC controls; Razer-only settings are hidden. Community-tested.
+
 ## 0.6.0
 
 - Kiyo Pro (1532:0E05) support for standard UVC controls; Razer-only settings are hidden, and the
