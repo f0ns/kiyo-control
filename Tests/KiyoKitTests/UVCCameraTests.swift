@@ -124,6 +124,18 @@ typealias K = KiyoProUltra
         #expect(fake.setLog.map(\.unit) == [3, 1])
     }
 
+    @Test func v2UsesUnit3() throws {
+        let fake = FakeTransport()
+        let cam = UVCCamera(transport: fake, device: .v2)
+        try cam.set(K.brightness, 10)
+        try cam.set(K.zoom, 150)
+        #expect(fake.setLog.map(\.unit) == [3, 1])
+        #expect(!KiyoDevice.v2.razerCommands)
+        #expect(KiyoDevice.v2.supports4K)
+        #expect(KiyoDevice.v2.controls.contains(K.exposureTime) && KiyoDevice.v2.controls.contains(K.gain))
+        #expect(KiyoDevice.all.contains(.v2))
+    }
+
     @Test func manualExposureUsesExposureTimeAndGainWithoutRazerCommands() {
         #expect(KiyoDevice.kiyoPro.controls.contains(K.exposureTime) && KiyoDevice.kiyoPro.controls.contains(K.gain))
         #expect(!KiyoDevice.proUltra.controls.contains(K.exposureTime))
