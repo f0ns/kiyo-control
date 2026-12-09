@@ -24,4 +24,16 @@ import Testing
         #expect(KiyoDevice.v2Pro.firmwareUpdater == nil)
     }
 
+    @Test func noticesWarnWhen4KCameraIsOnUSB2() {
+        let usb2 = USBLink(bitsPerSecond: 480_000_000)
+        let notices = usb2.notices(supports4K: true)
+        #expect(notices.count == 1)
+        #expect(notices[0].id == "usb2-4k")
+        #expect(notices[0].title.contains("4K"))
+        #expect(notices[0].message.contains("USB 3"))
+
+        #expect(USBLink(bitsPerSecond: 5_000_000_000).notices(supports4K: true).isEmpty)
+        #expect(usb2.notices(supports4K: false).isEmpty)
+    }
+
 }
