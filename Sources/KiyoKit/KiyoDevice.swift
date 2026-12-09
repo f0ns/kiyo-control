@@ -63,7 +63,15 @@ public struct KiyoDevice: Sendable, Equatable {
         name: "Kiyo Pro", vendorID: 0x1532, productID: 0x0E05, interface: 0,
         processingUnit: 3, razerCommands: false, firmwareUpdater: nil, supports4K: false)
 
-    public static let all: [KiyoDevice] = [proUltra, v2Pro, v2X, kiyoPro]
+    /// Kiyo (the original 1080p model with a ring light), USB 1532:0E03. Same unit ids and the same two
+    /// extension-unit GUIDs as the Kiyo Pro: Camera Terminal 1, Processing Unit 3, VideoControl interface 0.
+    /// The extension units are not documented, so the app only supports the standard UVC controls and
+    /// cannot control the ring light.
+    public static let kiyo = KiyoDevice(
+        name: "Kiyo", vendorID: 0x1532, productID: 0x0E03, interface: 0,
+        processingUnit: 3, razerCommands: false, firmwareUpdater: nil, supports4K: false)
+
+    public static let all: [KiyoDevice] = [proUltra, v2Pro, v2X, kiyoPro, kiyo]
 
     /// Razer's USB vendor id. A Razer camera that is not in `all` is one the app does not support yet.
     public static let razerVendorID: UInt16 = 0x1532
