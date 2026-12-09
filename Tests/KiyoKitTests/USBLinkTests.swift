@@ -22,6 +22,7 @@ import Testing
     @Test func onlyTheProUltraLinksAFirmwareUpdater() {
         #expect(KiyoDevice.proUltra.firmwareUpdater?.absoluteString == "https://mysupport.razer.com/app/answers/detail/a_id/9777")
         #expect(KiyoDevice.v2Pro.firmwareUpdater == nil)
+        #expect(KiyoDevice.v2.firmwareUpdater == nil)
     }
 
     @Test func noticesWarnWhen4KCameraIsOnUSB2() {

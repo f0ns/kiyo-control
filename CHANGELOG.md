@@ -5,6 +5,7 @@
 - Kiyo (1532:0E03) support for standard UVC controls; Razer-only settings are hidden, and the "USB 3 for 4K" hint
   is not shown for this 1080p camera. Community-tested (#8).
   The ring light is not controlled: no documented control for it was found.
+- Kiyo V2 (1532:0E0B) support for standard UVC controls; Razer-only settings are hidden. Community-tested.
 
 ## 0.6.0
 
