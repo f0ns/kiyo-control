@@ -16,6 +16,9 @@
 > **Unofficial.** Kiyo Control is an independent, community-made project. It is not affiliated with,
 > endorsed by, or supported by Razer Inc. See [Disclaimer](#disclaimer).
 
+**On Windows?** See [kiyo-control-windows](https://github.com/koveitan/kiyo-control-windows), a community port
+that follows the same design.
+
 <p align="center">
   <img src="docs/kiyo-control.png" width="800" alt="Kiyo Control window with camera settings on the left and a live preview on the right">
 </p>
@@ -179,7 +182,8 @@ via Apple's IOUSBHost framework, without claiming the device, so other apps keep
 helpers that list the camera's descriptors and vendor extension unit controls.
 
 Razer-specific features are 8-byte commands sent to extension unit 6
-(`23e49ed0-1178-4f31-ae52-d2fb8a8d3b48`, selector 1); the camera answers on selector 2. The command
+(`23e49ed0-1178-4f31-ae52-d2fb8a8d3b48`, selector 1). Selector 2 only holds an acknowledgement of the last
+command, so it cannot be used to read the current settings: Razer settings the app did not set stay unknown. The command
 layouts come from USB captures of Synapse documented by the
 [cameractrls](https://github.com/soyersoyer/cameractrls/issues/19) project. Thanks!
 `scripts/hardware-test.sh` checks them on a real camera by comparing frames before and after each change.
