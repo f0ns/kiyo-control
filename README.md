@@ -5,7 +5,7 @@
 <h1 align="center">Kiyo Control</h1>
 
 <p align="center">
-  Camera settings for the <b>Razer Kiyo Pro Ultra</b>, <b>Kiyo V2 Pro</b>, <b>Kiyo V2</b>, <b>Kiyo V2 X</b>, <b>Kiyo Pro</b> and <b>Kiyo</b> on macOS — the controls Razer Synapse offers on Windows but not on Mac.
+  Camera settings for the <b>Razer Kiyo Pro Ultra</b>, <b>Kiyo V2 Pro</b>, <b>Kiyo V2</b>, <b>Kiyo V2 X</b>, <b>Kiyo Pro</b>, <b>Kiyo</b> and <b>Kiyo X</b> on macOS — the controls Razer Synapse offers on Windows but not on Mac.
 </p>
 
 <p align="center">
@@ -80,12 +80,16 @@ The original **Kiyo** (USB 1532:0E03) works the same way as the Kiyo Pro: standa
 gain in manual exposure, and no Razer commands. It is a 1080p USB 2 camera, so no USB 3 hint is shown. Its ring light
 is not controlled by the app: no documented control for it was found.
 
+The **Kiyo X** (USB 1532:0E06) works the same way as the V2 X: standard controls, plus shutter speed and gain in
+manual exposure, and no Razer commands. It is a 1080p USB 2 camera, so no USB 3 hint is shown.
+
 Support for the V2 Pro, V2, V2 X, Kiyo Pro and Kiyo was added and tested by owners of those cameras (the Kiyo V2 and
-Kiyo Pro on firmware 8.21); the maintainer has only tested the Pro Ultra.
+Kiyo Pro on firmware 8.21); the maintainer has only tested the Pro Ultra. Kiyo X support was added from a
+community-reported descriptor dump (issue #7) and still needs testing by an owner.
 
 ## Install
 
-You need a Mac with macOS 15 (Sequoia) or newer and a Razer Kiyo Pro Ultra, Kiyo V2 Pro, Kiyo V2, Kiyo V2 X, Kiyo Pro or Kiyo.
+You need a Mac with macOS 15 (Sequoia) or newer and a Razer Kiyo Pro Ultra, Kiyo V2 Pro, Kiyo V2, Kiyo V2 X, Kiyo Pro, Kiyo or Kiyo X.
 
 ### Easiest: one line
 

@@ -10,6 +10,7 @@ import Testing
 
     @Test func classifiesCameras() {
         #expect(Self.camera(0x0E0B, at: 1).status == .supported(.v2))
+        #expect(Self.camera(0x0E06, at: 1).status == .supported(.kiyoX))
         #expect(Self.camera(0x0E0C, at: 1).status == .supported(.v2X))
         #expect(Self.camera(0x0E08, at: 1).status == .supported(.proUltra))
         #expect(Self.camera(0x0E03, at: 1).status == .supported(.kiyo))
