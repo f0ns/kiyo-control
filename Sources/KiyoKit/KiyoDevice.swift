@@ -79,7 +79,14 @@ public struct KiyoDevice: Sendable, Equatable {
         name: "Kiyo", vendorID: 0x1532, productID: 0x0E03, interface: 0,
         processingUnit: 3, razerCommands: false, firmwareUpdater: nil, supports4K: false)
 
-    public static let all: [KiyoDevice] = [proUltra, v2Pro, v2, v2X, kiyoPro, kiyo]
+    /// Kiyo X, USB 1532:0E06. Same unit layout as the V2 Pro and V2 X: Camera Terminal 1, Processing Unit 2,
+    /// VideoControl interface 0. Its two extension units (GUIDs 0fb885c3-68c2-4547-90f7-8f47579d95fc and
+    /// 63610682-5070-49ab-b8cc-b3855e8d221d) are not documented, so the app only supports the standard UVC controls.
+    public static let kiyoX = KiyoDevice(
+        name: "Kiyo X", vendorID: 0x1532, productID: 0x0E06, interface: 0,
+        processingUnit: 2, razerCommands: false, firmwareUpdater: nil, supports4K: false)
+
+    public static let all: [KiyoDevice] = [proUltra, v2Pro, v2, v2X, kiyoPro, kiyo, kiyoX]
 
     /// Razer's USB vendor id. A Razer camera that is not in `all` is one the app does not support yet.
     public static let razerVendorID: UInt16 = 0x1532

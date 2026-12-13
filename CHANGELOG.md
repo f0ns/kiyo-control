@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Kiyo X (1532:0E06) support for standard UVC controls; Razer-only settings are hidden, and the "USB 3 for 4K" hint
+  is not shown for this 1080p camera. Added from a community-reported descriptor dump (#7).
+
 ## 0.7.0
 
 - Kiyo (1532:0E03) support for standard UVC controls; Razer-only settings are hidden, and the "USB 3 for 4K" hint

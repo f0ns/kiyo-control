@@ -105,6 +105,18 @@ typealias K = KiyoProUltra
         #expect(fake.setLog.map(\.unit) == [2, 1])
     }
 
+    @Test func kiyoXUsesProcessingUnit2() throws {
+        let fake = FakeTransport()
+        let cam = UVCCamera(transport: fake, device: .kiyoX)
+        try cam.set(K.brightness, 10)
+        try cam.set(K.zoom, 150)
+        #expect(fake.setLog.map(\.unit) == [2, 1])
+        #expect(!KiyoDevice.kiyoX.razerCommands)
+        #expect(!KiyoDevice.kiyoX.supports4K)
+        #expect(KiyoDevice.kiyoX.controls.contains(K.exposureTime) && KiyoDevice.kiyoX.controls.contains(K.gain))
+        #expect(KiyoDevice.all.contains(.kiyoX))
+    }
+
     @Test func everyModelHasItsOwnUSBId() {
         let ids = KiyoDevice.all.map { "\($0.vendorID):\($0.productID)" }
         #expect(Set(ids).count == ids.count)
