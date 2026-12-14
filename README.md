@@ -83,9 +83,8 @@ is not controlled by the app: no documented control for it was found.
 The **Kiyo X** (USB 1532:0E06) works the same way as the V2 X: standard controls, plus shutter speed and gain in
 manual exposure, and no Razer commands. It is a 1080p USB 2 camera, so no USB 3 hint is shown.
 
-Support for the V2 Pro, V2, V2 X, Kiyo Pro and Kiyo was added and tested by owners of those cameras (the Kiyo V2 and
-Kiyo Pro on firmware 8.21); the maintainer has only tested the Pro Ultra. Kiyo X support was added from a
-community-reported descriptor dump (issue #7) and still needs testing by an owner.
+Support for the V2 Pro, V2, V2 X, Kiyo Pro, Kiyo and Kiyo X was added and tested by owners of those cameras (the
+Kiyo V2 and Kiyo Pro on firmware 8.21); the maintainer has only tested the Pro Ultra.
 
 ## Install
 
