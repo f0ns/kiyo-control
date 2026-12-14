@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Kiyo X is now community-tested (#7).
+
 ## 0.8.0
 
 - Kiyo X (1532:0E06) support for standard UVC controls; Razer-only settings are hidden, and the "USB 3 for 4K" hint
