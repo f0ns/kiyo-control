@@ -29,10 +29,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct KiyoControlApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// Lives as long as the app, so the camera is managed even with the window closed.
-    @StateObject private var model = CameraModel()
+    @StateObject private var model: CameraModel
     @StateObject private var updates = UpdateModel()
+    @StateObject private var claude: ClaudeControl
 
     init() {
+        let model = CameraModel()
+        _model = StateObject(wrappedValue: model)
+        _claude = StateObject(wrappedValue: ClaudeControl(model: model))
         // KIYO_SELFTEST=1 repeatedly runs the main-actor isolation check SwiftUI relies on (see scripts/smoke.sh).
         if ProcessInfo.processInfo.environment["KIYO_SELFTEST"] != nil {
             Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in MainActor.assumeIsolated {} }
@@ -54,14 +58,14 @@ struct KiyoControlApp: App {
 
     var body: some Scene {
         Window("Kiyo Control", id: "main") {
-            ContentView(model: model, updates: updates)
+            ContentView(model: model, updates: updates, claude: claude)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
         .defaultLaunchBehavior(.suppressed)
 
         MenuBarExtra {
-            MenuBarMenu(model: model, updates: updates)
+            MenuBarMenu(model: model, updates: updates, claude: claude)
         } label: {
             MenuBarLabel(connected: model.connected, launchedAtLogin: appDelegate.launchedAtLogin)
         }
@@ -94,6 +98,7 @@ struct MenuBarLabel: View {
 struct MenuBarMenu: View {
     @ObservedObject var model: CameraModel
     @ObservedObject var updates: UpdateModel
+    @ObservedObject var claude: ClaudeControl
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -129,6 +134,7 @@ struct MenuBarMenu: View {
             NSApp.activate()
         }
         Toggle("Check for Updates Automatically", isOn: $updates.autoCheck)
+        Toggle("Allow Claude to Control the Camera", isOn: $claude.allowed)
         Toggle("Launch at Login", isOn: Binding(get: { LaunchAtLogin.isEnabled }, set: { LaunchAtLogin.isEnabled = $0 }))
         Divider()
         Button("Quit Kiyo Control") { NSApp.terminate(nil) }

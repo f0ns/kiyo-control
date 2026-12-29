@@ -13,6 +13,7 @@ VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Co
 ZIP=build/KiyoControl-$VERSION.zip
 
 if [ -n "$DEVELOPER_ID" ]; then
+    codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$APP/Contents/MacOS/kiyoctl"
     codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$APP"
 fi
 rm -f "$ZIP"

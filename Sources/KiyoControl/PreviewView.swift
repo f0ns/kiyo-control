@@ -2,6 +2,19 @@
 import KiyoKit
 import SwiftUI
 
+/// The Kiyo on a USB port, or the first one.
+func kiyoCaptureDevice(at location: UInt32?) -> AVCaptureDevice? {
+    let kiyos = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .video, position: .unspecified).devices
+        .filter { $0.localizedName.localizedCaseInsensitiveContains("Kiyo") }
+    // A USB camera's uniqueID is its locationID in hex followed by its vendor and product id,
+    // e.g. 0x14100000 15320e08. Not documented by Apple, so fall back to the first Kiyo.
+    let preferred = location.flatMap { location in
+        let prefix = "0x" + String(location, radix: 16)
+        return kiyos.first { $0.uniqueID.lowercased().hasPrefix(prefix) && $0.uniqueID.count == prefix.count + 8 }
+    }
+    return preferred ?? kiyos.first
+}
+
 /// Runs an AVCaptureSession on the Kiyo so changes can be judged before saving.
 @MainActor
 final class PreviewController: ObservableObject {
@@ -88,16 +101,7 @@ final class PreviewController: ObservableObject {
     }
 
     private func configure() {
-        let devices = AVCaptureDevice.DiscoverySession(
-            deviceTypes: [.external], mediaType: .video, position: .unspecified).devices
-        let kiyos = devices.filter { $0.localizedName.localizedCaseInsensitiveContains("Kiyo") }
-        // A USB camera's uniqueID is its locationID in hex followed by its vendor and product id,
-        // e.g. 0x14100000 15320e08. Not documented by Apple, so fall back to the first Kiyo.
-        let preferred = preferredLocation.flatMap { location in
-            let prefix = "0x" + String(location, radix: 16)
-            return kiyos.first { $0.uniqueID.lowercased().hasPrefix(prefix) && $0.uniqueID.count == prefix.count + 8 }
-        }
-        guard let device = preferred ?? kiyos.first else {
+        guard let device = kiyoCaptureDevice(at: preferredLocation) else {
             status = "Kiyo not found"
             return
         }

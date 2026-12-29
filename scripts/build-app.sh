@@ -13,10 +13,11 @@ cd "$(dirname "$0")/.."
 
 
 swift build -c release --product KiyoControl
+swift build -c release --product kiyoctl
 APP=build/KiyoControl.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/KiyoControl "$APP/Contents/MacOS/"
+cp .build/release/KiyoControl .build/release/kiyoctl "$APP/Contents/MacOS/"  # kiyoctl: MCP server for Claude
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

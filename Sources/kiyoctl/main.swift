@@ -12,6 +12,7 @@ usage: kiyoctl cameras              list USB cameras and whether they are suppor
        kiyoctl isp <hex bytes>      send a known Razer setting command, print reply
        kiyoctl isp-read             print the ISP result register
        kiyoctl save-to-camera --yes store ALL current settings in the camera's memory (as Synapse's Save)
+       kiyoctl mcp                  MCP server for Claude, through the Kiyo Control app
        kiyoctl snap <file.jpg>      save one camera frame (960 px wide)
        kiyoctl stats <a.jpg> [b.jpg] brightness and noise of a; with b: difference, and difference to b mirrored
 """
@@ -23,6 +24,8 @@ func fail(_ msg: String) -> Never {
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let cmd = args.first else { fail(usage) }
+
+if cmd == "mcp" { runMCP() }
 
 // Works without a supported camera, so it can explain why the others are not found.
 if cmd == "cameras" {
