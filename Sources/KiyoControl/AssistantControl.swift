@@ -3,9 +3,9 @@ import CoreImage
 import KiyoKit
 import SwiftUI
 
-/// Lets Claude read and change the settings and take photos, through `kiyoctl mcp`. Off until the user turns it on.
+/// Lets an AI assistant (any MCP client) read and change the settings and take photos, through `kiyoctl mcp`. Off until the user turns it on.
 @MainActor
-final class ClaudeControl: ObservableObject {
+final class AssistantControl: ObservableObject {
     @Published var allowed: Bool {
         didSet {
             UserDefaults.standard.set(allowed, forKey: Self.key)
@@ -14,7 +14,7 @@ final class ClaudeControl: ObservableObject {
     }
     @Published private(set) var problem: String?
 
-    private static let key = "allowClaude"
+    private static let key = "allowAssistant"
     private let model: CameraModel
     private var server: LocalSocketServer?
 
@@ -46,7 +46,7 @@ final class ClaudeControl: ObservableObject {
 
     static var helper: String { Bundle.main.bundleURL.appending(path: "Contents/MacOS/kiyoctl").path(percentEncoded: false) }
     static var codeCommand: String { "claude mcp add --scope user kiyo -- \"\(helper)\" mcp" }
-    static var desktopConfig: String {
+    static var config: String {
         """
         {
           "mcpServers": {
@@ -150,24 +150,25 @@ final class PhotoGrabber: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
     }
 }
 
-/// How to connect Claude, from the ⋯ menu.
-struct ClaudeSheet: View {
-    @ObservedObject var claude: ClaudeControl
+/// How to connect an assistant, from the ⋯ menu.
+struct AssistantSheet: View {
+    @ObservedObject var assistant: AssistantControl
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Talk to your camera with Claude").font(.title3.bold())
-            Text("Ask things like “Give me the best settings for recording a video”. Claude can look through the camera, change settings and, when you agree, save them.")
+            Text("Talk to your camera").font(.title3.bold())
+            Text("Ask your AI assistant things like “Give me the best settings for recording a video”. It can look through the camera, change settings and, when you agree, save them.")
                 .fixedSize(horizontal: false, vertical: true)
-            Toggle("Allow Claude to control the camera", isOn: $claude.allowed).toggleStyle(.switch).tint(.accentGreen)
-            if let problem = claude.problem { Text(problem).foregroundStyle(.yellow) }
-            Text("While this is on, programs you run on this Mac can take photos with the camera through Kiyo Control. Photos Claude takes are sent to Claude.")
+            Toggle("Allow AI assistants to control the camera", isOn: $assistant.allowed).toggleStyle(.switch).tint(.accentGreen)
+            if let problem = assistant.problem { Text(problem).foregroundStyle(.yellow) }
+            Text("While this is on, programs you run on this Mac can take photos with the camera through Kiyo Control. Photos an assistant takes are sent to the company behind it.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
             Text("Connect once").bold()
-            row("Claude Code", "Paste the command in Terminal.", ClaudeControl.codeCommand)
-            row("Claude Desktop", "Settings › Developer › Edit Config, then restart Claude.", ClaudeControl.desktopConfig)
+            row("Claude Code", "Paste the command in Terminal.", AssistantControl.codeCommand)
+            row("Claude Desktop", "Settings › Developer › Edit Config, then restart Claude.", AssistantControl.config)
+            row("Other apps", "Any assistant that can run a local MCP server, such as Cursor.", AssistantControl.config)
             HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(24)

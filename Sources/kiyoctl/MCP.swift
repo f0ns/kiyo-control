@@ -27,7 +27,7 @@ func runMCP() -> Never {
 }
 
 private let notReachable = """
-Kiyo Control can't be reached. Ask the user to open Kiyo Control and turn on "Allow Claude to Control the Camera" \
+Kiyo Control can't be reached. Ask the user to open Kiyo Control and turn on "Allow AI Assistants to Control the Camera" \
 in its menu bar menu.
 """
 
