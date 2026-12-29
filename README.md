@@ -38,6 +38,7 @@ that follows the same design.
   a keyboard's) the camera offers up to 1080p. Other apps choose their
   own when they turn the camera on: in OBS under Video Capture Device › Properties › Resolution/FPS Type:
   Custom, in Zoom under Settings › Video › HD.
+- Talk to it with Claude: “Give me the best settings for recording a video”. See [Claude](#claude).
 - Tells you when a new version is out.
 - Shows the camera's firmware version in the `…` menu (`kiyoctl info` prints it too). Kiyo Pro Ultra only.
 - Camera list: when no Kiyo is connected, the window lists the USB cameras it sees and why it can't use them
@@ -142,6 +143,28 @@ That's it. Plug in the camera and the settings appear.
 
 Click the menu bar icon › **Quit**, then drag KiyoControl from Applications to the Trash.
 To also remove your profiles, delete the folder `~/Library/Application Support/KiyoControl`.
+
+## Claude
+
+Kiyo Control has a local [MCP](https://modelcontextprotocol.io) server, so you can ask Claude things like
+*“Give me the best settings for recording a video”* or *“I look too dark, fix it”*. Claude reads the settings, takes a
+photo, changes what's needed and checks the result. You see the changes live in the app; they are only kept when
+you agree to save them.
+
+1. In the app, click **⋯** › **Connect to Claude…** and turn on **Allow Claude to control the camera**.
+2. Copy the command for Claude Code or the configuration for Claude Desktop, and paste it where the window says.
+   For Claude Code, with the app in Applications:
+
+   ```sh
+   claude mcp add --scope user kiyo -- "/Applications/KiyoControl.app/Contents/MacOS/kiyoctl" mcp
+   ```
+
+Photos come with measurements a still picture can't show: moving grain and flicker, over a second of video.
+Resolution and frame rate for a recording are chosen in the recording app, not here.
+
+**Privacy.** This is off by default. Nothing listens on the network: the app opens a socket only your macOS user can
+use. While it's on, any program you run can take photos through Kiyo Control, and photos Claude takes are sent to
+Claude. Turn it off in the same window or the menu bar menu.
 
 ## Build
 
