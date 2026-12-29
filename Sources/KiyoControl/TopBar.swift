@@ -4,9 +4,9 @@ import SwiftUI
 /// Profile picker, profile/backup/firmware menu, tab switcher and Reset All Settings.
 struct TopBar: View {
     @ObservedObject var model: CameraModel
-    @ObservedObject var claude: ClaudeControl
+    @ObservedObject var assistant: AssistantControl
     @Binding var tab: Tab
-    @State private var showClaude = false
+    @State private var showAssistant = false
     @State private var confirmReset = false
     @State private var newProfileName = ""
     @State private var askingName = false
@@ -39,7 +39,7 @@ struct TopBar: View {
                 Button("Show Backups in Finder") { model.revealBackups() }
                 CameraPicker(model: model)
                 Divider()
-                Button("Connect to Claude…") { showClaude = true }
+                Button("Connect AI Assistant…") { showAssistant = true }
                 if let updater = c.device.firmwareUpdater {
                     Divider()
                     Text("Firmware \(c.firmware ?? model.link?.firmware ?? "unknown")")
@@ -48,7 +48,7 @@ struct TopBar: View {
             } label: { Image(systemName: "ellipsis") }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .sheet(isPresented: $showClaude) { ClaudeSheet(claude: claude) }
+            .sheet(isPresented: $showAssistant) { AssistantSheet(assistant: assistant) }
 
             Spacer()
             PillTabs(options: Tab.allCases.map { ($0, $0.rawValue) }, selection: $tab)

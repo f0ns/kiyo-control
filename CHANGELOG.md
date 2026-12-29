@@ -2,8 +2,9 @@
 
 ## 0.9.0
 
-- Talk to the camera with Claude: a local MCP server lets Claude read and change settings, take photos and save
-  profiles, e.g. “Give me the best settings for recording a video”. Off by default; ⋯ › Connect to Claude….
+- Talk to the camera with your AI assistant: a local MCP server lets Claude, Cursor and other MCP apps read and change
+  settings, take photos and save profiles, e.g. “Give me the best settings for recording a video”. Off by default;
+  ⋯ › Connect AI Assistant….
 - Kiyo Pro Ultra: real HDR, with a dark and a bright room mode. The old HDR switch is now called Backlight
   Compensation, which is what it sets. 1080p at 60 fps drops to 30 fps with HDR on.
 - Kiyo Pro Ultra: MJPEG quality (Performance, Quality or a manual level).

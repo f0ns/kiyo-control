@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a tool returns to Claude: text, and for `take_photo` a JPEG.
+/// What a tool returns to the assistant: text, and for `take_photo` a JPEG.
 public struct ToolResult: Codable, Equatable, Sendable {
     public var text: String
     public var jpeg: Data?
@@ -15,7 +15,7 @@ public struct ToolResult: Codable, Equatable, Sendable {
     public static func error(_ text: String) -> ToolResult { ToolResult(text, isError: true) }
 }
 
-/// The camera as tools for Claude, on top of the controller the app's window uses, so changes show up
+/// The camera as tools for an AI assistant, on top of the controller the app's window uses, so changes show up
 /// there right away. Use on the main queue.
 public final class CameraTools {
     public typealias Photographer = (_ done: @escaping (Result<(jpeg: Data, stats: VideoStats), Error>) -> Void) -> Void
@@ -94,7 +94,7 @@ public final class CameraTools {
 
     // MARK: Settings
 
-    /// One setting as Claude sees it: plain names and units instead of raw camera values.
+    /// One setting as the assistant sees it: plain names and units instead of raw camera values.
     private struct Setting {
         let name: String
         let allowed: String

@@ -6,7 +6,7 @@ enum Tab: String, CaseIterable { case camera = "Camera", processing = "Processin
 struct ContentView: View {
     @ObservedObject var model: CameraModel
     @ObservedObject var updates: UpdateModel
-    @ObservedObject var claude: ClaudeControl
+    @ObservedObject var assistant: AssistantControl
     @StateObject private var preview = PreviewController()
     @State private var tab = Tab.camera
 
@@ -20,7 +20,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .background(Color.chrome)
             UpdateBanner(updates: updates)
-            TopBar(model: model, claude: claude, tab: $tab)
+            TopBar(model: model, assistant: assistant, tab: $tab)
             Divider()
             HStack(spacing: 0) {
                 ScrollView {
