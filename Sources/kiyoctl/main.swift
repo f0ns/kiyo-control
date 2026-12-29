@@ -59,7 +59,7 @@ case "info":
     let link = CameraDiscovery.scan().first { $0.locationID == cam.locationID }?.link
     print("model     \(cam.device.name)")
     print("usb       \(link?.name ?? "unknown")")
-    if cam.device.firmwareUpdater != nil { print("firmware  \(link?.firmware ?? "unknown")") }
+    if cam.device.firmwareUpdater != nil { print("firmware  \(cam.razerFirmware() ?? "unknown") (USB descriptor: \(link?.firmware ?? "unknown"))") }
 case "list":
     for c in controls {
         let cur = (try? cam.get(c)).map(String.init) ?? "--"
@@ -101,7 +101,9 @@ case "isp" where args.count >= 2:
     }
     let allowed: [[UInt8]] = [
         [0xC0, 0x0E, 0x01], [0xC0, 0x0E, 0x02], [0xC0, 0x0E, 0x03], [0xC0, 0x0E, 0x04], [0xC0, 0x0E, 0x05],
-        [0xC0, 0x09, 0x01], [0xC0, 0x09, 0x05], [0xC0, 0x0A, 0x01], [0xFF, 0x01], [0xFF, 0x02], [0xFF, 0x06],
+        [0xC0, 0x09, 0x01], [0xC0, 0x09, 0x05], [0xC0, 0x0A, 0x01], [0xFF, 0x01], [0xFF, 0x02], [0xFF, 0x06], [0xFF, 0x07],
+        [0xC0, 0x0E, 0x09], [0xC0, 0x0E, 0x0B],  // MJPEG quality
+        [0xC0, 0x03, 0x01], [0xC0, 0x09, 0x08],  // read-only: firmware version, stream settled
     ]
     guard bytes.count <= 8, allowed.contains(where: { bytes.starts(with: $0) }) else {
         fail("refusing: not a known setting command")

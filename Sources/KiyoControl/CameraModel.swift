@@ -46,6 +46,7 @@ final class CameraModel: ObservableObject {
         let wasConnected = controller.connected
         controller.poll()
         let found = CameraDiscovery.scan()
+        if controller.connected, !wasConnected { controller.readFirmware() }
         if controller.connected != wasConnected || found != cameras {
             objectWillChange.send()
             cameras = found
@@ -56,7 +57,10 @@ final class CameraModel: ObservableObject {
     func select(_ camera: USBCamera) {
         guard camera.device != nil, camera.locationID != controller.cameraLocation else { return }
         UserDefaults.standard.set(camera.locationID, forKey: Self.preferredKey)
-        perform { $0.reconnect() }
+        perform {
+            $0.reconnect()
+            $0.readFirmware()
+        }
         poll()
     }
 

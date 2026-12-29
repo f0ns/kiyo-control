@@ -32,6 +32,10 @@ struct CameraTab: View {
                          keyPath: \.responsiveTracking)
             RazerOptions(model: model, title: "Lighting", options: [(false, "Standard"), (true, "Stylized")],
                          keyPath: \.stylizedLighting)
+            if model.supportsRazer, model.razer.faceFocus == nil {
+                Text("The camera sets Mode and Lighting together: choosing one sets the other to Standard.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
         SettingsSection(title: "Auto Exposure", toggle: autoBinding(K.autoExposure, on: 8, off: 1),
                         onReset: { model.resetToDefault(model.supportsRazer ? [K.autoExposure] : [K.exposureTime, K.gain, K.autoExposure]) }) {
@@ -88,10 +92,8 @@ struct CameraTab: View {
                 Text("Compensation")
                 Text(String(format: "%+.1f EV", Double(tenths) / 10)).foregroundStyle(.secondary).monospacedDigit()
             }
-            Slider(value: Binding(get: { Double(tenths) },
-                                  set: { v in model.setRazer { $0.exposureCompensation = Int(v.rounded()) } }),
-                   in: Double(low)...30, step: 1)
-            .tint(.accentGreen)
+            SnapSlider(value: Binding(get: { tenths }, set: { v in model.setRazer { $0.exposureCompensation = v } }),
+                       range: low...30)
         }
     }
 
@@ -106,10 +108,9 @@ struct CameraTab: View {
                 Text(model.razer.shutterMicroseconds == nil ? "–" : "1/\(divs[current])S")
                     .foregroundStyle(.secondary).monospacedDigit()
             }
-            Slider(value: Binding(get: { Double(current) },
-                                  set: { i in model.setRazer { $0.shutterMicroseconds = 1_000_000 / divs[Int(i.rounded())] } }),
-                   in: 0...Double(divs.count - 1), step: 1)
-            .tint(.accentGreen)
+            SnapSlider(value: Binding(get: { current },
+                                      set: { i in model.setRazer { $0.shutterMicroseconds = 1_000_000 / divs[i] } }),
+                       range: 0...(divs.count - 1))
             HStack { Text("FAST"); Spacer(); Text("SLOW") }.font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -121,6 +122,8 @@ struct CameraTab: View {
 
 struct ProcessingTab: View {
     @ObservedObject var model: CameraModel
+    /// Slider position while dragging; sent on release, because every change restarts the video.
+    @State private var draggedLevel: Int?
 
     var body: some View {
         if model.supportsRazer {
@@ -129,9 +132,19 @@ struct ProcessingTab: View {
                              keyPath: \.noiseReduction3D)
                 RazerOptions(model: model, title: "2D (within a frame)", options: [(false, "Off"), (true, "On")],
                              keyPath: \.noiseReduction2D)
+                Text("Moving grain in the picture? Turn on 3D.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
-        SettingsSection(title: "HDR") {
+        if model.supportsRazer {
+            SettingsSection(title: "HDR") {
+                RazerOptions(model: model, title: nil, options: [(.off, "Off"), (.dark, "Dark room"), (.bright, "Bright room")],
+                             keyPath: \.hdr)
+                Text("Limits 1080p at 60 fps to 30 fps.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        SettingsSection(title: model.supportsRazer ? "Backlight Compensation" : "HDR") {
             OptionButtons(title: nil, options: [(0, "Off"), (1, "On")], selection: model.value(K.backlight)) {
                 model.set(K.backlight, $0)
             }
@@ -142,9 +155,36 @@ struct ProcessingTab: View {
             SettingsSection(title: "Lens Distortion Compensation") {
                 RazerOptions(model: model, title: nil, options: [(false, "Off (82°)"), (true, "On (72°)")],
                              keyPath: \.lensCorrection)
-                Text("Straightens lines at the edges. Takes effect after SAVE and replugging the camera.")
+                Text("Straightens lines at the edges.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            SettingsSection(title: "MJPEG Quality") {
+                OptionButtons(title: nil, options: [(.performance, "Performance"), (.quality, "Quality"), (.manual, "Manual")],
+                              selection: model.razer.mjpeg) { (mode: RazerCommand.MJPEG) in
+                    model.setRazer {
+                        $0.mjpeg = mode
+                        if mode == .manual, $0.mjpegLevel == nil { $0.mjpegLevel = 50 }
+                    }
+                }
+                if model.razer.mjpeg == .manual { mjpegLevel }
+                Text("Higher quality is sharper but uses more USB bandwidth.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Text("HDR, lens distortion and MJPEG quality briefly restart the preview. Close other apps that use the camera before changing them.")
+                .font(.caption).foregroundStyle(.secondary)
+                .padding(.vertical, 12)
+        }
+    }
+
+    private var mjpegLevel: some View {
+        let level = draggedLevel ?? model.razer.mjpegLevel ?? 50
+        return HStack {
+            SnapSlider(value: Binding(get: { level }, set: { draggedLevel = $0 }), range: RazerCommand.mjpegLevels, step: 5) { editing in
+                guard !editing, let dragged = draggedLevel else { return }
+                model.setRazer { $0.mjpegLevel = dragged }
+                draggedLevel = nil
+            }
+            Text("\(level)").foregroundStyle(.secondary).monospacedDigit()
         }
     }
 }

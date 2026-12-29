@@ -26,14 +26,31 @@ public struct VideoMode: Hashable, Sendable {
         }
     }
 
-    public var label: String { (height >= 2160 ? "4K" : "\(height)p") + " \(fps)FPS" }
+    public var sizeLabel: String { height >= 2160 ? "4K" : "\(height)p" }
+    public var label: String { "\(sizeLabel) \(fps)FPS" }
 
-    /// Each size and rate once, largest size first, then fastest.
+    /// Slower rates only clutter the menu: nobody wants a choppy preview.
+    static let minimumFPS = 24
+
+    /// Each size and rate once, largest size first, then fastest. Leaves out rates below `minimumFPS`,
+    /// unless a size has nothing faster; then its fastest one stays.
     public static func options(_ formats: [Format]) -> [VideoMode] {
         let modes = Set(formats.flatMap { f in
             f.frameRates.map { VideoMode(width: f.width, height: f.height, fps: Int($0.rounded())) }
         })
-        return modes.sorted { ($0.width * $0.height, $0.fps) > ($1.width * $1.height, $1.fps) }
+        let fastest = Dictionary(grouping: modes) { [$0.width, $0.height] }.mapValues { $0.map(\.fps).max() ?? 0 }
+        return modes.filter { $0.fps >= min(minimumFPS, fastest[[$0.width, $0.height]] ?? 0) }.sorted { ($0.width * $0.height, $0.fps) > ($1.width * $1.height, $1.fps) }
+    }
+
+    /// The options per size, in the same order, for a menu with a section per resolution.
+    public static func grouped(_ options: [VideoMode]) -> [[VideoMode]] {
+        options.reduce(into: []) { groups, mode in
+            if let last = groups.last?.last, last.width == mode.width, last.height == mode.height {
+                groups[groups.count - 1].append(mode)
+            } else {
+                groups.append([mode])
+            }
+        }
     }
 
     /// The saved choice if the camera still offers it, else the largest size at 30 fps, like Synapse.

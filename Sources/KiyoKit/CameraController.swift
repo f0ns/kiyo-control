@@ -18,6 +18,12 @@ public final class CameraController {
     public var supportsRazer: Bool { device.razerCommands }
     /// USB port of the connected camera, nil when disconnected.
     public var cameraLocation: UInt32? { camera?.locationID }
+    /// Firmware version in Razer's numbering, once `readFirmware` got it from the connected camera.
+    public private(set) var firmware: String?
+    /// Runs its argument, synchronously, while the app's own video stream is stopped. Set by the preview.
+    public var withStreamStopped: (() -> Void) -> Void = { $0() }
+    /// Stream settings the camera already has, so the preview is only interrupted for real changes.
+    private var sentStream: [RazerCommand.StreamSetting: [[UInt8]]] = [:]
     private var lastDevice = KiyoDevice.proUltra
 
     public let store: ProfileStore
@@ -73,7 +79,13 @@ public final class CameraController {
     }
 
     /// Writes the current values again, e.g. after the Mac wakes and the camera lost them.
-    public func reapply() { apply(values, razer: razer) }
+    public func reapply() {
+        sentStream = [:]
+        apply(values, razer: razer)
+    }
+
+    /// Asks the camera for its firmware version. Separate from connecting, which sends nothing by itself.
+    public func readFirmware() { firmware = camera?.razerFirmware() }
 
     private func connectIfPossible() {
         guard let probe = controls.first, let cam = connect() else { return }
@@ -90,6 +102,8 @@ public final class CameraController {
 
         camera = cam
         lastDevice = cam.device
+        firmware = nil
+        sentStream = [:]
         ranges = r
         connected = true
         let current = cam.snapshot(controls)
@@ -127,9 +141,10 @@ public final class CameraController {
     public func setRazer(_ change: (inout RazerSettings) -> Void) {
         var next = razer
         change(&next)
+        next = next.withCompleteFocus
         let before = razer.commands(manualExposure: manualExposure)
         razer = next
-        send(next.commands(manualExposure: manualExposure).filter { !before.contains($0) })
+        send(next.commands(manualExposure: manualExposure).filter { !before.contains($0) || RazerCommand.streamSetting($0) != nil })
     }
 
     /// Remembers the current zoom, pan and tilt in preset slot 0...4.
@@ -211,6 +226,7 @@ public final class CameraController {
         neutral.exposureCompensation = 0
         neutral.faceFocus = false
         neutral.stylizedLighting = false
+        neutral.hdr = .off
         apply(ranges.mapValues(\.defaultValue), razer: neutral)
     }
 
@@ -235,7 +251,7 @@ public final class CameraController {
         guard let camera else { return }
         let failed = camera.apply(target, ranges: ranges, controls: controls)
         values = camera.snapshot(controls)
-        razer = target2
+        razer = target2.withCompleteFocus
         send(razer.commands(manualExposure: manualExposure))
         if !failed.isEmpty {
             lastError = "Could not apply: " + failed.keys.compactMap { id in controls.first { $0.id == id }?.name }.joined(separator: ", ")
@@ -250,9 +266,19 @@ public final class CameraController {
 
     private func send(_ commands: [[UInt8]]) {
         guard let camera, camera.device.razerCommands else { return }
-        for command in commands {
-            do { try camera.send(command) } catch { report(error, "Could not apply a Razer setting") }
+        func write(_ list: [[UInt8]]) {
+            for command in list {
+                do { try camera.send(command) } catch { report(error, "Could not apply a Razer setting") }
+            }
         }
+        write(commands.filter { RazerCommand.streamSetting($0) == nil })
+
+        // A setting's commands (e.g. HDR on + room) are always sent together.
+        let changed = Dictionary(grouping: commands.filter { RazerCommand.streamSetting($0) != nil }) { RazerCommand.streamSetting($0)! }
+            .filter { sentStream[$0.key] != $0.value }
+        guard !changed.isEmpty else { return }
+        withStreamStopped { changed.values.forEach(write) }
+        sentStream.merge(changed) { $1 }
     }
 
     private func reloadLists() {

@@ -38,7 +38,7 @@ struct TopBar: View {
                 CameraPicker(model: model)
                 if let updater = c.device.firmwareUpdater {
                     Divider()
-                    Text("Firmware \(model.link?.firmware ?? "unknown")")
+                    Text("Firmware \(c.firmware ?? model.link?.firmware ?? "unknown")")
                     Link("Firmware Updates (Windows)…", destination: updater)
                 }
             } label: { Image(systemName: "ellipsis") }

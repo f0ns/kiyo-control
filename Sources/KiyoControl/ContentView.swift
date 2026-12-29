@@ -69,7 +69,12 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .ignoresSafeArea(edges: .top)
         .frame(minWidth: 1000, minHeight: 680)
-        .onAppear { preview.start() }
+        .onAppear {
+            c.withStreamStopped = { [preview] body in
+                MainActor.assumeIsolated { preview.whileStopped(body) }
+            }
+            preview.start()
+        }
         // On connect, replug (which can change the formats offered, e.g. on a USB 3 port) or a switch to
         // another Kiyo, show the camera the settings control.
         .onChange(of: model.controller.cameraLocation) { _, location in

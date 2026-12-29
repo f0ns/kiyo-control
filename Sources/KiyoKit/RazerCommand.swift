@@ -12,6 +12,14 @@ public enum RazerCommand {
         case average = 0, center = 1, face = 5
     }
 
+    /// HDR, tuned for a dark or a bright room.
+    public enum HDR: String, CaseIterable, Codable, Sendable { case off, dark, bright }
+
+    /// How strongly the camera compresses MJPEG video: automatic (favouring speed or quality) or a fixed level.
+    public enum MJPEG: String, CaseIterable, Codable, Sendable { case performance, quality, manual }
+
+    public static let mjpegLevels = 10...90
+
     public static let isoSteps = [100, 200, 400, 800, 1600, 3200, 6400]
 
     public static func mirror(_ on: Bool) -> [UInt8] { cmd(0xC0, 0x0E, 0x03, on ? 1 : 0) }
@@ -43,8 +51,49 @@ public enum RazerCommand {
 
     public static func tracking(responsive: Bool) -> [UInt8] { cmd(0xFF, 0x06, responsive ? 0 : 1) }
 
-    /// Lens distortion compensation. Takes effect when the video stream restarts.
+    /// Lens distortion compensation. See `StreamSetting`.
     public static func lensCorrection(_ on: Bool) -> [UInt8] { cmd(0xFF, 0x01, on ? 1 : 0, 0x03) }
+
+    /// HDR on/off, followed by the room when on. See `StreamSetting`.
+    public static func hdr(_ mode: HDR) -> [[UInt8]] {
+        mode == .off ? [cmd(0xFF, 0x02, 0)] : [cmd(0xFF, 0x02, 1), cmd(0xFF, 0x07, mode == .bright ? 1 : 0)]
+    }
+
+    /// See `StreamSetting`.
+    public static func mjpeg(_ mode: MJPEG) -> [UInt8] {
+        switch mode {
+        case .performance: cmd(0xC0, 0x0E, 0x09, 1, 0, 0, 5)
+        case .quality: cmd(0xC0, 0x0E, 0x09, 1, 0, 0, 7)
+        case .manual: cmd(0xC0, 0x0E, 0x09, 0)
+        }
+    }
+
+    /// Level for `MJPEG.manual`, 10 (small) to 90 (sharp).
+    public static func mjpegLevel(_ level: Int) -> [UInt8] {
+        cmd(0xC0, 0x0E, 0x0B, UInt8(min(max(level, mjpegLevels.lowerBound), mjpegLevels.upperBound)))
+    }
+
+    /// Settings the camera only picks up when a stream starts. Measured with HDR: it ignores the command when
+    /// sent while it streams, even after a restart. So: stop the stream, send, start again.
+    public enum StreamSetting: Hashable, Sendable { case lensCorrection, hdr, mjpeg }
+
+    /// The stream setting a command belongs to, or nil if it takes effect immediately.
+    public static func streamSetting(_ command: [UInt8]) -> StreamSetting? {
+        func starts(_ prefix: UInt8...) -> Bool { command.starts(with: prefix) }
+        if starts(0xFF, 0x01) { return .lensCorrection }
+        if starts(0xFF, 0x02) || starts(0xFF, 0x07) { return .hdr }
+        if starts(0xC0, 0x0E, 0x09) || starts(0xC0, 0x0E, 0x0B) { return .mjpeg }
+        return nil
+    }
+
+    /// Asks for the firmware version. Changes nothing.
+    public static let readFirmware = cmd(0xC0, 0x03, 0x01)
+
+    /// Firmware version in Razer's own numbering, e.g. "1.0.6.1", from the reply to `readFirmware`.
+    static func firmwareVersion(reply: [UInt8]) -> String? {
+        guard reply.count == 8, reply[2...5].contains(where: { $0 != 0 }) else { return nil }
+        return reply[2...5].map(String.init).joined(separator: ".")
+    }
 
     private static func cmd(_ bytes: UInt8...) -> [UInt8] {
         bytes + [UInt8](repeating: 0, count: 8 - bytes.count)
@@ -57,6 +106,12 @@ extension UVCCamera {
     public func saveToCamera() throws {
         try send([0xC0, 0x09, 0x0A, 0, 0, 0, 0, 0])
         try send([0xC0, 0x03, 0xA8, 0, 0, 0, 0, 0])
+    }
+
+    /// Firmware version as Razer's updater shows it, or nil if the camera doesn't tell.
+    public func razerFirmware() -> String? {
+        guard device.razerCommands, let reply = try? send(RazerCommand.readFirmware) else { return nil }
+        return RazerCommand.firmwareVersion(reply: reply)
     }
 
     /// Sends a Razer command and returns the camera's reply from the result register.

@@ -123,11 +123,8 @@ struct ControlSlider: View {
                         .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Slider(value: Binding(get: { Double(model.value(control)) },
-                                  set: { model.set(control, Int($0.rounded())) }),
-                   in: Double(r.min)...Double(max(r.max, r.min + 1)),
-                   step: Double(r.step))
-            .tint(.accentGreen)
+            SnapSlider(value: Binding(get: { model.value(control) }, set: { model.set(control, $0) }),
+                       range: r.min...max(r.max, r.min + 1), step: r.step)
             if minLabel != nil || maxLabel != nil {
                 HStack {
                     Text(minLabel ?? "")
@@ -139,6 +136,24 @@ struct ControlSlider: View {
         }
         .disabled(disabled)
         .opacity(disabled ? 0.4 : 1)
+    }
+}
+
+/// A slider that snaps to steps. SwiftUI's own `step:` draws a tick mark per step, which turns into a
+/// grey band for controls with hundreds of steps.
+struct SnapSlider: View {
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    var step = 1
+    var onEditingChanged: (Bool) -> Void = { _ in }
+
+    var body: some View {
+        Slider(value: Binding(get: { Double(value) }, set: { raw in
+            let steps = ((raw - Double(range.lowerBound)) / Double(step)).rounded()
+            let snapped = min(range.lowerBound + Int(steps) * step, range.upperBound)
+            if snapped != value { value = snapped }
+        }), in: Double(range.lowerBound)...Double(range.upperBound), onEditingChanged: onEditingChanged)
+        .tint(.accentGreen)
     }
 }
 

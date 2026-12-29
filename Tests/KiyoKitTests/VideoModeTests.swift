@@ -13,11 +13,18 @@ import Testing
     @Test func listsEachSizeAndRateOnceLargestFirst() {
         #expect(VideoMode.options(reported) == [
             VideoMode(width: 1920, height: 1080, fps: 60), VideoMode(width: 1920, height: 1080, fps: 30),
-            VideoMode(width: 1920, height: 1080, fps: 5),
             VideoMode(width: 1280, height: 720, fps: 60), VideoMode(width: 1280, height: 720, fps: 30),
             VideoMode(width: 640, height: 360, fps: 60), VideoMode(width: 640, height: 360, fps: 30),
-            VideoMode(width: 640, height: 360, fps: 24), VideoMode(width: 640, height: 360, fps: 15),
+            VideoMode(width: 640, height: 360, fps: 24),
         ])
+    }
+
+    @Test func aSizeWithOnlySlowRatesKeepsItsFastest() {
+        #expect(VideoMode.options([.init(width: 3840, height: 2160, frameRates: [15, 5])]) == [VideoMode(width: 3840, height: 2160, fps: 15)])
+    }
+
+    @Test func groupsBySize() {
+        #expect(VideoMode.grouped(VideoMode.options(reported)).map { $0.map(\.fps) } == [[60, 30], [60, 30], [60, 30, 24]])
     }
 
     @Test func defaultIsLargestAt30fps() {

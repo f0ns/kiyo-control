@@ -50,16 +50,18 @@ Kiyo Control does not update the camera's firmware, and won't. Razer's update pr
 and a wrong command or an unplug halfway could brick the camera. Use Razer's own updater, which runs
 on Windows only: [Kiyo Pro Ultra firmware updater](https://mysupport.razer.com/app/answers/detail/a_id/9777).
 
-The version the app shows is the one the camera reports over USB (e.g. `8.21`). Razer's updater uses
-its own numbering (e.g. `v1.0.6.1`), and the two don't match one to one. To check whether you're up to
-date, run Razer's updater: it tells you.
+The version the app shows (e.g. `1.0.6.1`) uses the same numbering as Razer's updater. `kiyoctl info` also
+prints the version from the USB descriptor (e.g. `8.21`), which is numbered differently.
 
 | Status | Settings |
 |---|---|
-| Working | Zoom, pan, tilt, auto/manual focus, auto exposure, white balance, brightness, contrast, saturation, sharpness, anti-flicker, HDR (backlight compensation) |
-| Working (Razer commands) | ISO, shutter speed, metering, exposure compensation, AF mode (Standard/Face), AF tracking, AF lighting, mirror, 2D/3D noise reduction, lens distortion compensation (after SAVE + replug) |
+| Working | Zoom, pan, tilt, auto/manual focus, auto exposure, white balance, brightness, contrast, saturation, sharpness, anti-flicker, backlight compensation |
+| Working (Razer commands) | ISO, shutter speed, metering, exposure compensation, AF mode (Standard/Face), AF tracking, AF lighting, mirror, 2D/3D noise reduction, lens distortion compensation, HDR (dark/bright room), MJPEG quality |
 | Working (app) | Field of view presets Wide/Medium/Narrow (set the zoom; FOV in degrees is calculated from it) |
-| Unconfirmed | HDR uses the camera's backlight compensation: shadows come up, highlights stay. Whether Synapse's HDR sends a different Razer command is unknown; the Dell UltraSharp HDR command (`ff 11`) is rejected. |
+
+HDR, lens distortion compensation and MJPEG quality restart the preview, because the camera only picks them up when
+a stream starts. It ignores them while another app is streaming, so close other camera apps before changing them.
+With HDR on, 1080p at 60 fps drops to 30 fps.
 
 The **Kiyo V2 Pro** (USB 1532:0E0A) only supports the standard controls, plus shutter speed and gain in manual
 exposure. The Razer commands (ISO, metering, mirror, noise reduction, lens correction…) are hidden,
@@ -190,7 +192,8 @@ command, so it cannot be used to read the current settings: Razer settings the a
 layouts come from USB captures of Synapse documented by the
 [cameractrls](https://github.com/soyersoyer/cameractrls/issues/19) project. Thanks!
 `scripts/hardware-test.sh` checks them on a real camera by comparing frames before and after each change.
-Never send guessed commands to that unit, and the app never sends the save-to-camera command.
+Never send guessed commands to that unit. The app only sends the save-to-camera command when you press SAVE after
+changing a Razer setting.
 
 ## Support
 

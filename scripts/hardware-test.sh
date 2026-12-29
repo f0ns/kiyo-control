@@ -69,16 +69,33 @@ echo "INFO  2D noise reduction  (noise off $a, on $b)"
 echo "Lens distortion compensation"
 isp ff 01 00 03; shot lens-off
 isp ff 01 01 03; shot lens-on
-isp ff 01 00 03
-d=$(field lens-off lens-on diff)
-echo "INFO  lens correction  (diff off/on $d; only takes effect after save-to-camera and a replug)"
+isp ff 01 00 03; shot lens-off2
+d=$(field lens-off lens-on diff); e=$(field lens-off lens-off2 diff)
+echo "INFO  lens correction  (diff off/on $d, off/off $e; on should look narrower; keep the scene still)"
 
-echo "HDR (backlight compensation, auto exposure)"
-$K set backlight 0 >/dev/null; sleep 1; shot hdr-off
-$K set backlight 1 >/dev/null; sleep 2; shot hdr-on
+echo "HDR (sent while the camera is not streaming; each frame starts a new stream)"
+isp ff 02 00; shot hdr-off
+isp ff 02 01; isp ff 07 01; shot hdr-bright
+isp ff 07 00; shot hdr-dark
+isp ff 02 00
+a=$(field hdr-off hdr-bright brightness); b=$(field hdr-bright hdr-off brightness); c=$(field hdr-dark hdr-off brightness)
+check "HDR" "brightness off $a, bright room $b, dark room $c" "$b > $a + 5"
+
+echo "MJPEG quality (reply only)"
+for cmd in "c0 0e 09 00" "c0 0e 0b 5a" "c0 0e 09 01 00 00 07" "c0 0e 09 01 00 00 05"; do
+    echo "INFO  $cmd -> $($K isp $cmd | awk '/reply/ { $1 = ""; print }')"
+done
+
+echo "Firmware version"
+v=$($K info | awk '/^firmware/ { print $2 }')
+check "firmware" "$v" "\"$v\" ~ /^[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+$/"
+
+echo "Backlight compensation (auto exposure)"
+$K set backlight 0 >/dev/null; sleep 1; shot backlight-off
+$K set backlight 1 >/dev/null; sleep 2; shot backlight-on
 $K set backlight 0 >/dev/null
-a=$(field hdr-off hdr-on brightness); b=$(field hdr-on hdr-off brightness)
-check "HDR" "brightness off $a, on $b" "$b > $a + 10"
+a=$(field backlight-off backlight-on brightness); b=$(field backlight-on backlight-off brightness)
+check "backlight compensation" "brightness off $a, on $b" "$b > $a + 10"
 
 echo "Autofocus options (reply only)"
 for cmd in "c0 0a 01 01" "c0 0a 01 00 00 00 00 01" "c0 0a 01 00" "ff 06 00" "ff 06 01"; do

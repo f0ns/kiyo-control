@@ -55,8 +55,36 @@ final class PreviewController: ObservableObject {
         if !configured { configure() }
         guard configured, enabled else { return }
         status = ""
+        run()
+    }
+
+    private func run() {
         let session = session
-        queue.async { session.startRunning() }
+        queue.async {
+            session.startRunning()
+            // Starting the session replaces the chosen mode with a default one (1080p24), so set it again.
+            DispatchQueue.main.async { MainActor.assumeIsolated { self.restoreMode() } }
+        }
+    }
+
+    private func restoreMode() {
+        guard let device, let mode else { return }
+        let d = CMVideoFormatDescriptionGetDimensions(device.activeFormat.formatDescription)
+        let fps = Int((1 / device.activeVideoMinFrameDuration.seconds).rounded())
+        if Int(d.width) != mode.width || Int(d.height) != mode.height || fps != mode.fps { apply(mode) }
+    }
+
+    /// Stops the stream, runs `body` and starts it again, for settings the camera only accepts while it is
+    /// not streaming. Waits for the stream to stop, so a SAVE right after includes the new setting.
+    func whileStopped(_ body: () -> Void) {
+        let session = session
+        let wasRunning = queue.sync {
+            let running = session.isRunning
+            if running { session.stopRunning() }
+            return running
+        }
+        body()
+        if wasRunning { run() }
     }
 
     private func configure() {
@@ -98,7 +126,10 @@ final class PreviewController: ObservableObject {
 extension PreviewController {
     /// Switches the preview to a resolution and frame rate and remembers it.
     func select(_ mode: VideoMode) {
-        if apply(mode) { UserDefaults.standard.set(mode.stored, forKey: Self.modeKey) }
+        guard apply(mode) else { return }
+        UserDefaults.standard.set(mode.stored, forKey: Self.modeKey)
+        // Very rarely the camera keeps its old frame rate; check once and set it again.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { MainActor.assumeIsolated { self.restoreMode() } }
     }
 
     /// The Kiyo reports 30 fps as 30.00003, and AVFoundation throws (uncatchable from Swift) for any
