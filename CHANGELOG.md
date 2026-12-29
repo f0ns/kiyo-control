@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
+- Kiyo Pro Ultra: real HDR, with a dark and a bright room mode. The old HDR switch is now called Backlight
+  Compensation, which is what it sets. 1080p at 60 fps drops to 30 fps with HDR on.
+- Kiyo Pro Ultra: MJPEG quality (Performance, Quality or a manual level).
+- Lens distortion compensation takes effect right away; no more SAVE and replug. Like HDR and MJPEG quality, it
+  restarts the preview, and other apps using the camera must be closed first.
+- The firmware version uses Razer's own numbering (e.g. 1.0.6.1), so it can be compared with Razer's updater.
+- Choosing an autofocus mode or lighting now shows that the other one is set too: the camera takes both at once.
+- The preview's resolution menu is grouped by size and leaves out choppy frame rates below 24 fps.
+- Fixed: the preview could start at 1080p 24 fps instead of the selected resolution and frame rate.
+- Fixed: sliders with many steps, such as manual focus, showed a grey band of tick marks.
 - Kiyo X is now community-tested (#7).
 
 ## 0.8.0

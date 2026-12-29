@@ -55,8 +55,12 @@ struct BottomBar: View {
                     }
                     Divider()
                 }
-                ForEach(preview.modes, id: \.self) { mode in
-                    Toggle(mode.label, isOn: Binding(get: { preview.mode == mode }, set: { if $0 { preview.select(mode) } }))
+                ForEach(VideoMode.grouped(preview.modes), id: \.self) { modes in
+                    Section(modes[0].sizeLabel) {
+                        ForEach(modes, id: \.self) { mode in
+                            Toggle("\(mode.fps) fps", isOn: Binding(get: { preview.mode == mode }, set: { if $0 { preview.select(mode) } }))
+                        }
+                    }
                 }
             } label: {
                 Text(preview.formatLabel.uppercased()).monospacedDigit()

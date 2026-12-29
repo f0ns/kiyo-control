@@ -13,11 +13,16 @@ public struct RazerSettings: Codable, Equatable, Sendable {
     public var lensCorrection: Bool?
     public var iso: Int?
     public var shutterMicroseconds: Int?
+    public var hdr: RazerCommand.HDR?
+    public var mjpeg: RazerCommand.MJPEG?
+    /// 10...90, used when `mjpeg` is manual.
+    public var mjpegLevel: Int?
 
     public init(mirror: Bool? = nil, noiseReduction3D: Bool? = nil, noiseReduction2D: Bool? = nil,
                 metering: RazerCommand.Metering? = nil, exposureCompensation: Int? = nil,
                 faceFocus: Bool? = nil, stylizedLighting: Bool? = nil, responsiveTracking: Bool? = nil,
-                lensCorrection: Bool? = nil, iso: Int? = nil, shutterMicroseconds: Int? = nil) {
+                lensCorrection: Bool? = nil, iso: Int? = nil, shutterMicroseconds: Int? = nil,
+                hdr: RazerCommand.HDR? = nil, mjpeg: RazerCommand.MJPEG? = nil, mjpegLevel: Int? = nil) {
         self.mirror = mirror
         self.noiseReduction3D = noiseReduction3D
         self.noiseReduction2D = noiseReduction2D
@@ -29,6 +34,19 @@ public struct RazerSettings: Codable, Equatable, Sendable {
         self.lensCorrection = lensCorrection
         self.iso = iso
         self.shutterMicroseconds = shutterMicroseconds
+        self.hdr = hdr
+        self.mjpeg = mjpeg
+        self.mjpegLevel = mjpegLevel
+    }
+
+    /// Autofocus mode and lighting are one command, so setting one always sets the other too. Once either is
+    /// known, the other becomes Standard, so the app shows what the camera was really sent.
+    var withCompleteFocus: RazerSettings {
+        guard faceFocus != nil || stylizedLighting != nil else { return self }
+        var s = self
+        s.faceFocus = faceFocus ?? false
+        s.stylizedLighting = stylizedLighting ?? false
+        return s
     }
 
     /// Commands for every known setting. ISO and shutter only apply in manual exposure.
@@ -48,6 +66,11 @@ public struct RazerSettings: Codable, Equatable, Sendable {
         }
         if let responsiveTracking { out.append(RazerCommand.tracking(responsive: responsiveTracking)) }
         if let lensCorrection { out.append(RazerCommand.lensCorrection(lensCorrection)) }
+        if let hdr { out += RazerCommand.hdr(hdr) }
+        if let mjpeg {
+            out.append(RazerCommand.mjpeg(mjpeg))
+            if mjpeg == .manual, let mjpegLevel { out.append(RazerCommand.mjpegLevel(mjpegLevel)) }
+        }
         if manualExposure {
             out += exposureCommands
         }
